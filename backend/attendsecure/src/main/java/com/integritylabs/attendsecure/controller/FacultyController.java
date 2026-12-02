@@ -1,5 +1,6 @@
 package com.integritylabs.attendsecure.controller;
 
+import org.springframework.security.access.prepost.PreAuthorize;
 import java.util.List;
 
 import org.springframework.beans.factory.annotation.Autowired;
@@ -25,6 +26,7 @@ public class FacultyController {
     @Autowired
     private FacultyService facultyService;
 
+    @PreAuthorize("hasRole('ADMIN')")
     @PostMapping
     public FacultyResponse createFaculty(@RequestBody FacultyRequest request) {
         System.out.println("========== CREATE FACULTY HIT ==========");
@@ -33,27 +35,32 @@ public class FacultyController {
         return facultyService.createFaculty(request);
     }
 
+    @PreAuthorize("hasRole('ADMIN')")
     @GetMapping
     public List<FacultyResponse> getAllFaculty() {
         return facultyService.getAllFaculty();
     }
 
+    @PreAuthorize("hasRole('ADMIN') or @access.isFaculty(authentication, #id)")
     @GetMapping("/{id}")
     public FacultyResponse getFacultyById(@PathVariable Long id) {
         return facultyService.getFacultyById(id);
     }
 
+    @PreAuthorize("hasRole('ADMIN')")
     @PutMapping("/{id}")
     public FacultyResponse updateFaculty(@PathVariable Long id,
             @RequestBody FacultyRequest request) {
         return facultyService.updateFaculty(id, request);
     }
 
+    @PreAuthorize("hasRole('ADMIN')")
     @DeleteMapping("/{id}")
     public String deleteFaculty(@PathVariable Long id) {
         return facultyService.deleteFaculty(id);
     }
 
+    @PreAuthorize("hasRole('ADMIN')")
     @GetMapping("/page")
     public Page<FacultyResponse> getFaculty(
             @RequestParam(defaultValue = "0") int page,

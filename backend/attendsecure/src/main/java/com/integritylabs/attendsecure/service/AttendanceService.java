@@ -1,5 +1,8 @@
 package com.integritylabs.attendsecure.service;
 
+import com.integritylabs.attendsecure.repository.FacultySubjectRepository;
+import org.springframework.http.HttpStatus;
+import org.springframework.web.server.ResponseStatusException;
 import java.time.LocalDateTime;
 import java.util.List;
 import java.util.stream.Collectors;
@@ -34,12 +37,15 @@ public class AttendanceService {
 
         private final FacultyRepository facultyRepository;
         private final TrustScoreService trustScoreService;
+        private final FacultySubjectRepository facultySubjectRepository;
 
         public AttendanceService(
                         AttendanceRepository attendanceRepository,
                         StudentRepository studentRepository,
                         SubjectRepository subjectRepository,
-                        FacultyRepository facultyRepository, TrustScoreService trustScoreService) {
+                        FacultyRepository facultyRepository, TrustScoreService trustScoreService,
+                        FacultySubjectRepository facultySubjectRepository) {
+                this.facultySubjectRepository = facultySubjectRepository;
 
                 this.attendanceRepository = attendanceRepository;
                 this.studentRepository = studentRepository;
@@ -59,6 +65,7 @@ public class AttendanceService {
 
                 Faculty faculty = facultyRepository.findById(request.getFacultyId())
                                 .orElseThrow(() -> new ResourceNotFoundException("Faculty not found"));
+                requireAssignment(faculty, subject);
 
                 Attendance attendance = new Attendance();
 
@@ -123,6 +130,7 @@ public class AttendanceService {
 
                 Faculty faculty = facultyRepository.findById(request.getFacultyId())
                                 .orElseThrow(() -> new ResourceNotFoundException("Faculty not found"));
+                requireAssignment(faculty, subject);
 
                 attendance.setStudent(student);
                 attendance.setSubject(subject);
@@ -160,6 +168,14 @@ public class AttendanceService {
 
     return attendance.map(this::convertToResponse);
 }
+        private void requireAssignment(Faculty faculty, Subject subject) {
+                if (!facultySubjectRepository.existsByFacultyFacultyIdAndSubjectSubjectIdAndActiveTrue(
+                                faculty.getFacultyId(), subject.getSubjectId())) {
+                        throw new ResponseStatusException(HttpStatus.FORBIDDEN,
+                                        "Faculty member is not assigned to this subject");
+                }
+        }
+
         private AttendanceResponse convertToResponse(Attendance attendance) {
 
                 AttendanceResponse response = new AttendanceResponse();
@@ -199,14 +215,16 @@ public class AttendanceService {
                 return response;
         }
 
-        public List<Attendance> getStudentAttendance(Long studentId) {
-
-                return attendanceRepository.findByStudentStudentId(studentId);
+        public List<AttendanceResponse> getStudentAttendance(Long studentId) {
+                return attendanceRepository.findByStudentStudentId(studentId).stream()
+                                .map(this::convertToResponse)
+                                .collect(Collectors.toList());
         }
 
-        public List<Attendance> getFacultyAttendance(Long facultyId) {
-
-                return attendanceRepository.findByFacultyFacultyId(facultyId);
+        public List<AttendanceResponse> getFacultyAttendance(Long facultyId) {
+                return attendanceRepository.findByFacultyFacultyId(facultyId).stream()
+                                .map(this::convertToResponse)
+                                .collect(Collectors.toList());
 
         }
 
@@ -235,9 +253,10 @@ public class AttendanceService {
                                 percentage);
         }
 
-        public List<Attendance> getSubjectAttendance(Long subjectId) {
-
-                return attendanceRepository.findBySubjectSubjectId(subjectId);
+        public List<AttendanceResponse> getSubjectAttendance(Long subjectId) {
+                return attendanceRepository.findBySubjectSubjectId(subjectId).stream()
+                                .map(this::convertToResponse)
+                                .collect(Collectors.toList());
 
         }
 }

@@ -1,5 +1,6 @@
 package com.integritylabs.attendsecure.controller;
 
+import org.springframework.security.access.prepost.PreAuthorize;
 import java.util.List;
 
 import org.springframework.data.domain.Page;
@@ -34,6 +35,7 @@ public class SubjectController {
 
 
     // CREATE SUBJECT
+    @PreAuthorize("hasRole('ADMIN')")
     @PostMapping
     public ResponseEntity<SubjectResponse> createSubject(
             @RequestBody SubjectRequest request) {
@@ -47,6 +49,7 @@ public class SubjectController {
 
 
     // GET ALL SUBJECTS
+    @PreAuthorize("isAuthenticated()")
     @GetMapping
     public ResponseEntity<List<SubjectResponse>> getAllSubjects() {
 
@@ -58,6 +61,7 @@ public class SubjectController {
 
 
     // GET SUBJECT BY ID
+    @PreAuthorize("isAuthenticated()")
     @GetMapping("/{id}")
     public ResponseEntity<SubjectResponse> getSubjectById(
             @PathVariable Long id) {
@@ -70,6 +74,7 @@ public class SubjectController {
 
 
     // UPDATE SUBJECT
+    @PreAuthorize("hasRole('ADMIN')")
     @PutMapping("/{id}")
     public ResponseEntity<SubjectResponse> updateSubject(
             @PathVariable Long id,
@@ -83,6 +88,7 @@ public class SubjectController {
 
 
     // DELETE SUBJECT
+    @PreAuthorize("hasRole('ADMIN')")
     @DeleteMapping("/{id}")
     public ResponseEntity<String> deleteSubject(
             @PathVariable Long id) {
@@ -93,6 +99,7 @@ public class SubjectController {
                 "Subject deleted successfully."
         );
     }
+    @PreAuthorize("isAuthenticated()")
 @GetMapping("/page")
 public Page<SubjectResponse> getSubjects(
         @RequestParam(defaultValue = "0") int page,

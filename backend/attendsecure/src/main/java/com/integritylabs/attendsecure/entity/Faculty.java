@@ -1,5 +1,6 @@
 package com.integritylabs.attendsecure.entity;
 
+import com.fasterxml.jackson.annotation.JsonIgnore;
 import java.time.LocalDateTime;
 
 import com.integritylabs.attendsecure.enums.UserRole;
@@ -151,6 +152,7 @@ public class Faculty {
         this.updatedAt = updatedAt;
     }
 
+    @JsonIgnore
     public String getPassword() {
         return password;
     }

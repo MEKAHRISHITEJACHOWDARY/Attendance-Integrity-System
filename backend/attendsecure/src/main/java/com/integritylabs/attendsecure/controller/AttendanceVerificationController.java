@@ -26,7 +26,7 @@ public class AttendanceVerificationController {
         this.attendanceVerificationService = attendanceVerificationService;
     }
 
-    @PreAuthorize("hasAnyRole('ADMIN','FACULTY','STUDENT')")
+    @PreAuthorize("hasAnyRole('ADMIN','FACULTY') or @access.isStudent(authentication, #studentId)")
     @GetMapping("/student/{studentId}")
     public ResponseEntity<List<AttendanceVerificationResponse>> 
             getStudentVerifications(

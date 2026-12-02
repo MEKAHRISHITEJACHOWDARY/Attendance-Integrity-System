@@ -36,7 +36,7 @@ public class AnalyticsController {
         return ResponseEntity.ok(response);
     }
 
-    @PreAuthorize("hasAnyRole('ADMIN','FACULTY')")
+    @PreAuthorize("hasRole('ADMIN') or @access.teaches(authentication, #subjectId)")
     @GetMapping("/subject/{subjectId}")
     public ResponseEntity<SubjectAnalyticsResponse> getSubjectAnalytics(
             @PathVariable Long subjectId) {
@@ -45,7 +45,7 @@ public class AnalyticsController {
                 analyticsService.getSubjectAnalytics(subjectId));
     }
 
-    @PreAuthorize("hasAnyRole('ADMIN','FACULTY','STUDENT')")
+    @PreAuthorize("hasAnyRole('ADMIN','FACULTY') or @access.isStudent(authentication, #studentId)")
     @GetMapping("/student/{studentId}")
     public ResponseEntity<StudentAnalyticsResponse> getStudentAnalytics(
             @PathVariable Long studentId) {
@@ -55,7 +55,7 @@ public class AnalyticsController {
         return ResponseEntity.ok(response);
     }
 
-    @PreAuthorize("hasAnyRole('ADMIN','FACULTY')")
+    @PreAuthorize("hasRole('ADMIN') or @access.isFaculty(authentication, #facultyId)")
     @GetMapping("/faculty/{facultyId}")
     public ResponseEntity<FacultyAnalyticsResponse> getFacultyAnalytics(
             @PathVariable Long facultyId) {

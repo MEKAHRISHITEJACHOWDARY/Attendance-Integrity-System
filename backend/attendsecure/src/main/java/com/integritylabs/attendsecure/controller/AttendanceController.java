@@ -31,7 +31,7 @@ public class AttendanceController {
         this.attendanceService = attendanceService;
     }
     
-    @PreAuthorize("hasAnyRole('ADMIN','FACULTY')")
+    @PreAuthorize("hasRole('ADMIN') or @access.isFaculty(authentication, #request.facultyId)")
     @PostMapping
     public ResponseEntity<AttendanceResponse> createAttendance(
             @RequestBody AttendanceRequest request) {
@@ -40,7 +40,7 @@ public class AttendanceController {
                 attendanceService.createAttendance(request));
     }
 
-    @PreAuthorize("hasAnyRole('ADMIN','FACULTY')")
+    @PreAuthorize("hasRole('ADMIN')")
     @GetMapping
     public ResponseEntity<List<AttendanceResponse>> getAllAttendance() {
 
@@ -48,7 +48,7 @@ public class AttendanceController {
                 attendanceService.getAllAttendance());
     }
 
-    @PreAuthorize("hasAnyRole('ADMIN','FACULTY')")
+    @PreAuthorize("hasRole('ADMIN') or @access.ownsAttendance(authentication, #id)")
     @GetMapping("/{id}")
     public ResponseEntity<AttendanceResponse> getAttendanceById(
             @PathVariable Long id) {
@@ -57,7 +57,7 @@ public class AttendanceController {
                 attendanceService.getAttendanceById(id));
     }
 
-    @PreAuthorize("hasAnyRole('ADMIN','FACULTY')")
+    @PreAuthorize("hasRole('ADMIN') or (@access.ownsAttendance(authentication, #id) and @access.isFaculty(authentication, #request.facultyId))")
     @PutMapping("/{id}")
     public ResponseEntity<AttendanceResponse> updateAttendance(
             @PathVariable Long id,
@@ -78,7 +78,7 @@ public class AttendanceController {
                 "Attendance deleted successfully.");
     }
 
-    @PreAuthorize("hasAnyRole('ADMIN','FACULTY','STUDENT')")
+    @PreAuthorize("hasAnyRole('ADMIN','FACULTY') or @access.isStudent(authentication, #studentId)")
     @GetMapping("/student/{studentId}")
     public ResponseEntity<?> getStudentAttendance(
             @PathVariable Long studentId) {
@@ -87,16 +87,16 @@ public class AttendanceController {
                 attendanceService.getStudentAttendance(studentId));
     }
 
-    @PreAuthorize("hasAnyRole('ADMIN','FACULTY')")
+    @PreAuthorize("hasRole('ADMIN') or @access.isFaculty(authentication, #facultyId)")
     @GetMapping("/faculty/{facultyId}")
-    public ResponseEntity<List<Attendance>> getFacultyAttendance(
+    public ResponseEntity<List<AttendanceResponse>> getFacultyAttendance(
             @PathVariable Long facultyId) {
 
         return ResponseEntity.ok(
                 attendanceService.getFacultyAttendance(facultyId));
     }
 
-    @PreAuthorize("hasAnyRole('ADMIN','FACULTY','STUDENT')")
+    @PreAuthorize("hasAnyRole('ADMIN','FACULTY') or @access.isStudent(authentication, #studentId)")
     @GetMapping("/student/{studentId}/percentage")
     public ResponseEntity<AttendancePercentageResponse> getAttendancePercentage(
             @PathVariable Long studentId) {
@@ -105,15 +105,15 @@ public class AttendanceController {
                 attendanceService.getAttendancePercentage(studentId));
     }
 
-    @PreAuthorize("hasAnyRole('ADMIN','FACULTY')")
+    @PreAuthorize("hasRole('ADMIN') or @access.teaches(authentication, #subjectId)")
     @GetMapping("/subject/{subjectId}")
-    public List<Attendance> getSubjectAttendance(@PathVariable Long subjectId) {
+    public List<AttendanceResponse> getSubjectAttendance(@PathVariable Long subjectId) {
 
         return attendanceService.getSubjectAttendance(subjectId);
 
     }
 
-    @PreAuthorize("hasAnyRole('ADMIN','FACULTY')")
+    @PreAuthorize("hasRole('ADMIN')")
     @GetMapping("/page")
     public Page<AttendanceResponse> getAttendance(
             @RequestParam(defaultValue = "0") int page,

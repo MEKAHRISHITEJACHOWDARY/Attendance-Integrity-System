@@ -1,5 +1,7 @@
 package com.integritylabs.attendsecure.security;
 
+import org.springframework.http.HttpStatus;
+import org.springframework.security.web.authentication.HttpStatusEntryPoint;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.security.config.Customizer;
@@ -31,17 +33,9 @@ public class SecurityConfig {
              .cors(Customizer.withDefaults())     
              .csrf(csrf -> csrf.disable())
             .authorizeHttpRequests(auth -> auth
-                // Public APIs
-                .requestMatchers(
-                "/api/v1/health",
-                "/api/v1/auth/**",
-                "/api/v1/qr/**",
-
-                // Admin management APIs
-                "/api/v1/students/**",
-                "/api/v1/faculty/**",
-                "/api/v1/subjects/**",
-                "/api/v1/faculty-subjects/**" )
+                // Only these are public; everything else needs a valid token.
+                // /error must be open or real errors get reported as 401.
+                .requestMatchers("/api/v1/health", "/api/v1/auth/**", "/error")
                 .permitAll()
                 .anyRequest()
                 .authenticated()
@@ -50,7 +44,8 @@ public class SecurityConfig {
                 jwtAuthenticationFilter,
                 UsernamePasswordAuthenticationFilter.class
             )
-            .httpBasic(Customizer.withDefaults());
+            .exceptionHandling(errors -> errors
+                .authenticationEntryPoint(new HttpStatusEntryPoint(HttpStatus.UNAUTHORIZED)));
         return http.build();
     }
 }

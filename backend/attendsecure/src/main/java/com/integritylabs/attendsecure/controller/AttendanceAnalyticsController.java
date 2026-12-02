@@ -28,7 +28,7 @@ public class AttendanceAnalyticsController {
         this.subjectRepository = subjectRepository;
     }
 
-    @PreAuthorize("hasAnyRole('ADMIN','FACULTY')")
+    @PreAuthorize("hasRole('ADMIN') or @access.teaches(authentication, #subjectId)")
     @GetMapping("/attendance/{subjectId}")
     public ResponseEntity<AttendanceAnalyticsResponse> getSubjectAnalytics(
             @PathVariable Long subjectId) {

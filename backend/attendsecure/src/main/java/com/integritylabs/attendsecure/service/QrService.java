@@ -1,5 +1,8 @@
 package com.integritylabs.attendsecure.service;
 
+import com.integritylabs.attendsecure.repository.FacultySubjectRepository;
+import org.springframework.http.HttpStatus;
+import org.springframework.web.server.ResponseStatusException;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.util.UUID;
@@ -48,6 +51,7 @@ public class QrService {
         private final AttendanceRiskService attendanceRiskService;
         private final AttendanceVerificationRepository attendanceVerificationRepository;
         private final StudentRepository studentRepository;
+        private final FacultySubjectRepository facultySubjectRepository;
 
         public QrService(
                         QrSessionRepository qrSessionRepository,
@@ -57,7 +61,9 @@ public class QrService {
                         AttendanceRepository attendanceRepository, TrustScoreService trustScoreService,
                         AttendanceRiskService attendanceRiskService,
                         AttendanceVerificationRepository attendanceVerificationRepository,
-                        StudentRepository studentRepository) {
+                        StudentRepository studentRepository,
+                        FacultySubjectRepository facultySubjectRepository) {
+                this.facultySubjectRepository = facultySubjectRepository;
 
                 this.qrSessionRepository = qrSessionRepository;
                 this.facultyRepository = facultyRepository;
@@ -78,6 +84,11 @@ public class QrService {
                 Subject subject = subjectRepository.findById(request.getSubjectId())
                                 .orElseThrow(() -> new ResourceNotFoundException("Subject not found"));
 
+                if (!facultySubjectRepository.existsByFacultyFacultyIdAndSubjectSubjectIdAndActiveTrue(
+                                faculty.getFacultyId(), subject.getSubjectId())) {
+                        throw new ResponseStatusException(HttpStatus.FORBIDDEN,
+                                        "Faculty member is not assigned to this subject");
+                }
                 QrSession qrSession = new QrSession();
 
                 qrSession.setFaculty(faculty);

@@ -24,7 +24,7 @@ public class AttendanceSummaryController {
         this.attendanceSummaryService = attendanceSummaryService;
     }
 
-    @PreAuthorize("hasAnyRole('ADMIN','FACULTY','STUDENT')")
+    @PreAuthorize("hasAnyRole('ADMIN','FACULTY') or @access.isStudent(authentication, #studentId)")
     @GetMapping("/student/{studentId}/summary")
     public ResponseEntity<AttendanceSummaryResponse> 
             getStudentAttendanceSummary(

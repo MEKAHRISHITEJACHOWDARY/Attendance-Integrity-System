@@ -1,5 +1,6 @@
 package com.integritylabs.attendsecure.entity;
 
+import com.fasterxml.jackson.annotation.JsonIgnore;
 import com.integritylabs.attendsecure.enums.UserRole;
 
 import jakarta.persistence.Column;
@@ -57,6 +58,7 @@ public class Admin {
     }
 
 
+    @JsonIgnore
     public String getPassword() {
         return password;
     }

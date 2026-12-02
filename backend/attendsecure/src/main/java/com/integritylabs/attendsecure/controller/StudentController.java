@@ -1,5 +1,6 @@
 package com.integritylabs.attendsecure.controller;
 
+import org.springframework.security.access.prepost.PreAuthorize;
 import java.util.List;
 
 import org.springframework.beans.factory.annotation.Autowired;
@@ -27,32 +28,38 @@ public class StudentController {
     @Autowired
     private StudentService studentService;
 
+    @PreAuthorize("hasRole('ADMIN')")
     @PostMapping
     public StudentResponse createStudent(@RequestBody StudentRequest request) {
         return studentService.createStudent(request);
     }
 
+    @PreAuthorize("hasAnyRole('ADMIN','FACULTY')")
     @GetMapping
     public List<StudentResponse> getAllStudents() {
         return studentService.getAllStudents();
     }
 
+    @PreAuthorize("hasAnyRole('ADMIN','FACULTY') or @access.isStudent(authentication, #id)")
     @GetMapping("/{id}")
     public StudentResponse getStudentById(@PathVariable Long id) {
         return studentService.getStudentById(id);
     }
 
+    @PreAuthorize("hasRole('ADMIN')")
     @PutMapping("/{id}")
     public StudentResponse updateStudent(@PathVariable Long id,
             @RequestBody StudentRequest request) {
         return studentService.updateStudent(id, request);
     }
 
+    @PreAuthorize("hasRole('ADMIN')")
     @DeleteMapping("/{id}")
     public String deleteStudent(@PathVariable Long id) {
         return studentService.deleteStudent(id);
     }
 
+    @PreAuthorize("hasAnyRole('ADMIN','FACULTY') or @access.isStudent(authentication, #studentId)")
     @GetMapping("/{studentId}/trust-score")
     public ResponseEntity<TrustScoreResponse> getTrustScore(
             @PathVariable Long studentId) {
@@ -61,6 +68,7 @@ public class StudentController {
                 studentService.getTrustScore(studentId));
     }
 
+    @PreAuthorize("hasAnyRole('ADMIN','FACULTY')")
     @GetMapping("/page")
 public ResponseEntity<Page<StudentResponse>> getStudents(
         @RequestParam(defaultValue = "0") int page,

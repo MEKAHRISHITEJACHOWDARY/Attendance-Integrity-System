@@ -1,5 +1,9 @@
 package com.integritylabs.attendsecure.controller;
 
+import org.springframework.security.core.Authentication;
+import com.integritylabs.attendsecure.repository.StudentRepository;
+import com.integritylabs.attendsecure.exception.ResourceNotFoundException;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
@@ -20,9 +24,13 @@ public class QrController {
     private final QrService qrService;
 
 
-    public QrController(QrService qrService) {
+    private final StudentRepository studentRepository;
+
+    public QrController(QrService qrService, StudentRepository studentRepository) {
+        this.studentRepository = studentRepository;
         this.qrService = qrService;
     }
+    @PreAuthorize("hasRole('ADMIN') or @access.isFaculty(authentication, #request.facultyId)")
 @PostMapping("/generate")
 public ResponseEntity<QrResponse> generateQr(
         @RequestBody QrGenerateRequest request) {
@@ -31,9 +39,15 @@ public ResponseEntity<QrResponse> generateQr(
             qrService.generateQr(request)
     );
 }
+    @PreAuthorize("hasRole('STUDENT')")
 @PostMapping("/validate")
 public ResponseEntity<AttendanceResponse> validateQr(
-        @RequestBody QrValidateRequest request) {
+        @RequestBody QrValidateRequest request,
+        Authentication authentication) {
+    // The student is whoever is logged in; any studentId in the body is ignored.
+    request.setStudentId(studentRepository.findByEmail(authentication.getName())
+            .orElseThrow(() -> new ResourceNotFoundException("Student not found"))
+            .getStudentId());
 
     return ResponseEntity.ok(
             qrService.validateQr(request)
