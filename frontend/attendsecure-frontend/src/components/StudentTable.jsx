@@ -8,12 +8,24 @@ import {
     TableContainer,
     Button
 } from "@mui/material";
+import studentService from "../services/studentService";
+import { errorText } from "../utils/errorText";
 
 export default function StudentTable({
     students,
     refreshStudents,
     onEdit
 }) {
+
+    const remove = async (student) => {
+        if (!window.confirm(`Delete ${student.fullName}?`)) return;
+        try {
+            await studentService.deleteStudent(student.studentId);
+            refreshStudents();
+        } catch (error) {
+            alert(errorText(error));
+        }
+    };
 
     return (
 
@@ -77,6 +89,7 @@ export default function StudentTable({
                                     size="small"
                                     color="error"
                                     sx={{ ml: 1 }}
+                                    onClick={() => remove(student)}
                                 >
                                     Delete
                                 </Button>

@@ -63,6 +63,7 @@ export default function AddStudentDialog({
         catch (error) {
 
             console.error(error);
+            alert("Unable to add student");
 
         }
 
