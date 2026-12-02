@@ -67,9 +67,12 @@ public class AnalyticsService {
 
         double overallAttendancePercentage = 0.0;
 
-        if (totalStudents > 0) {
+        if (totalAttendanceRecords > 0) {
+            long presentRecords = attendanceRepository.findAll().stream()
+                    .filter(a -> a.getStatus() == AttendanceStatus.PRESENT)
+                    .count();
             overallAttendancePercentage =
-                    (totalAttendanceRecords * 100.0) / totalStudents;
+                    (presentRecords * 100.0) / totalAttendanceRecords;
         }
 
         response.setTotalStudents(totalStudents);
@@ -204,13 +207,11 @@ public FacultyAnalyticsResponse getFacultyAnalytics(Long facultyId) {
     long subjectsHandled =
             attendanceRepository.countDistinctSubjectsByFaculty(facultyId);
 
-    long totalStudentsMarked = 0;
-
-    for (Attendance attendance :
-            attendanceRepository.findByFacultyWithDetails(facultyId)) {
-
-        totalStudentsMarked++;
-    }
+    long totalStudentsMarked = attendanceRepository.findByFacultyWithDetails(facultyId)
+            .stream()
+            .map((Attendance a) -> a.getStudent().getStudentId())
+            .distinct()
+            .count();
 
     FacultyAnalyticsResponse response =
             new FacultyAnalyticsResponse();
@@ -238,6 +239,10 @@ public List<LowAttendanceResponse> getLowAttendanceStudents() {
         long totalClasses =
                 attendanceRepository.countByStudentStudentId(
                         student.getStudentId());
+
+        if (totalClasses == 0) {
+            continue;
+        }
 
         long presentClasses =
                 attendanceRepository.countByStudentStudentIdAndStatus(
@@ -280,6 +285,10 @@ public List<TopStudentResponse> getTopStudents() {
         long totalClasses =
                 attendanceRepository.countByStudentStudentId(
                         student.getStudentId());
+
+        if (totalClasses == 0) {
+            continue;
+        }
 
         long presentClasses =
                 attendanceRepository.countByStudentStudentIdAndStatus(
