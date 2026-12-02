@@ -2,6 +2,7 @@ import { useCallback, useEffect, useState } from "react";
 import { Alert, Box, Button, MenuItem, Paper, TextField, Typography } from "@mui/material";
 import { DataTable, Page, Stats, useApi } from "../../components/Page";
 import qrService from "../../services/qrService";
+import MarkAbsent from "../../components/MarkAbsent";
 import { errorText } from "../../utils/errorText";
 
 const QR_SECONDS = 30; // matches the backend expiry
@@ -101,6 +102,11 @@ export function FacultyAttendance() {
                     <Typography color="text.secondary">New code in {left}s</Typography>
                 </Paper>
             )}
+            {subjectId && records.data && (
+                <MarkAbsent key={subjectId} facultyId={facultyId} subjectId={subjectId}
+                    records={records.data} onSaved={reload} />
+            )}
+            {subjectId && <Typography variant="h6" gutterBottom>Records</Typography>}
             {subjectId && (
                 <DataTable rows={records.data} columns={[
                     ["Date", "attendanceDate"], ["Student", "studentName"], ["Status", "status"],

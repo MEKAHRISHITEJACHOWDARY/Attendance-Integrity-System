@@ -1,4 +1,5 @@
 import DashboardLayout from "../../layouts/DashboardLayout";
+import { errorText } from "../../utils/errorText";
 import { useEffect, useState } from "react";
 
 import {
@@ -104,7 +105,7 @@ export default function SubjectManagement() {
 
             console.error(error);
 
-            alert("Delete Failed");
+            alert(errorText(error));
 
         }
 

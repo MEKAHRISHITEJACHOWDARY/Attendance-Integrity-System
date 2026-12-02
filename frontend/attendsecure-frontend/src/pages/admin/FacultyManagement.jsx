@@ -1,4 +1,5 @@
 import DashboardLayout from "../../layouts/DashboardLayout";
+import { errorText } from "../../utils/errorText";
 import { useEffect, useState } from "react";
 
 import {
@@ -61,7 +62,7 @@ export default function FacultyManagement() {
 
             console.error(err);
 
-            alert("Delete Failed");
+            alert(errorText(err));
 
         }
 

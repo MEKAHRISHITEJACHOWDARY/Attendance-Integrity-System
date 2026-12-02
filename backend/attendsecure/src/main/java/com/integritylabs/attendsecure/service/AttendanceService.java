@@ -66,6 +66,11 @@ public class AttendanceService {
                 Faculty faculty = facultyRepository.findById(request.getFacultyId())
                                 .orElseThrow(() -> new ResourceNotFoundException("Faculty not found"));
                 requireAssignment(faculty, subject);
+                if (attendanceRepository.existsByStudentStudentIdAndSubjectSubjectIdAndAttendanceDate(
+                                student.getStudentId(), subject.getSubjectId(), request.getAttendanceDate())) {
+                        throw new ResponseStatusException(HttpStatus.CONFLICT,
+                                        "Attendance is already recorded for this student, subject and date");
+                }
 
                 Attendance attendance = new Attendance();
 
@@ -84,7 +89,9 @@ public class AttendanceService {
                 // Update Trust Score
                 double updatedScore;
 
-                if ("Marked through QR".equals(request.getRemarks())) {
+                if (request.getStatus() == AttendanceStatus.ABSENT) {
+                        updatedScore = trustScoreService.penalizeAbsent(student.getTrustScore());
+                } else if ("Marked through QR".equals(request.getRemarks())) {
                         updatedScore = trustScoreService.rewardValidQrAttendance(
                                         student.getTrustScore());
                 } else {
