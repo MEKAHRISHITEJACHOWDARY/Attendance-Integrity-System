@@ -3,6 +3,7 @@ import { Alert, Box, Button, MenuItem, Paper, TextField, Typography } from "@mui
 import { DataTable, Page, Stats, useApi } from "../../components/Page";
 import qrService from "../../services/qrService";
 import MarkAbsent from "../../components/MarkAbsent";
+import CorrectAttendance from "../../components/CorrectAttendance";
 import { errorText } from "../../utils/errorText";
 
 const QR_SECONDS = 30; // matches the backend expiry
@@ -111,6 +112,8 @@ export function FacultyAttendance() {
                 <DataTable rows={records.data} columns={[
                     ["Date", "attendanceDate"], ["Student", "studentName"], ["Status", "status"],
                     ["Marked by", "facultyName"], ["Remarks", "remarks"],
+                    ["Action", (r) => r.facultyId === facultyId
+                        && <CorrectAttendance record={r} onSaved={reload} />],
                 ]} />
             )}
         </Page>

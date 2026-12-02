@@ -16,6 +16,7 @@ Spring Boot backend, React frontend, PostgreSQL database.
 ## Use
 1. Admin: add faculty, students and subjects, then assign subjects to faculty.
 2. Faculty: Attendance > choose a subject > Show QR code. Afterwards mark the rest absent.
+   Use Correct on a record you marked to fix a mistake; a reason is required.
 3. Student: Attendance > scan the code or type it. Codes expire after 30 seconds.
 
 There is no screen for creating the first admin account.

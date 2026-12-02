@@ -43,6 +43,20 @@ public class TrustScoreService {
 
         return normalizeScore(currentScore);
     }
+    public double correct(double score,
+            com.integritylabs.attendsecure.enums.AttendanceStatus from,
+            com.integritylabs.attendsecure.enums.AttendanceStatus to,
+            boolean wasQr) {
+        var absent = com.integritylabs.attendsecure.enums.AttendanceStatus.ABSENT;
+        if (from == absent) {
+            score += ABSENT_PENALTY;
+        } else {
+            score -= wasQr ? VALID_QR_BONUS : MANUAL_ATTENDANCE_BONUS;
+        }
+        score += to == absent ? -ABSENT_PENALTY : MANUAL_ATTENDANCE_BONUS;
+        return normalizeScore(score);
+    }
+
 
     public double penalizeAbsent(double currentScore) {
 

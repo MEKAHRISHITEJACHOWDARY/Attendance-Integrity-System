@@ -1,5 +1,7 @@
 package com.integritylabs.attendsecure.controller;
 
+import com.integritylabs.attendsecure.dto.AttendanceCorrectionRequest;
+import org.springframework.web.bind.annotation.PatchMapping;
 import java.util.List;
 
 import org.springframework.data.domain.Page;
@@ -57,7 +59,7 @@ public class AttendanceController {
                 attendanceService.getAttendanceById(id));
     }
 
-    @PreAuthorize("hasRole('ADMIN') or (@access.ownsAttendance(authentication, #id) and @access.isFaculty(authentication, #request.facultyId))")
+    @PreAuthorize("hasRole('ADMIN')")
     @PutMapping("/{id}")
     public ResponseEntity<AttendanceResponse> updateAttendance(
             @PathVariable Long id,
@@ -66,6 +68,15 @@ public class AttendanceController {
         return ResponseEntity.ok(
                 attendanceService.updateAttendance(id, request));
     }
+    @PreAuthorize("hasRole('ADMIN') or @access.ownsAttendance(authentication, #id)")
+    @PatchMapping("/{id}/status")
+    public ResponseEntity<AttendanceResponse> correctAttendance(
+            @PathVariable Long id,
+            @RequestBody AttendanceCorrectionRequest request) {
+        return ResponseEntity.ok(
+                attendanceService.correctAttendance(id, request));
+    }
+
 
     @PreAuthorize("hasRole('ADMIN')")
     @DeleteMapping("/{id}")

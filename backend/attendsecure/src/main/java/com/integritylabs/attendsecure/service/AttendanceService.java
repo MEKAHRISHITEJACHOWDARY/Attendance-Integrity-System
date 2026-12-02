@@ -1,5 +1,7 @@
 package com.integritylabs.attendsecure.service;
 
+import com.integritylabs.attendsecure.dto.AttendanceCorrectionRequest;
+import org.springframework.transaction.annotation.Transactional;
 import com.integritylabs.attendsecure.repository.FacultySubjectRepository;
 import org.springframework.http.HttpStatus;
 import org.springframework.web.server.ResponseStatusException;
@@ -153,6 +155,32 @@ public class AttendanceService {
 
                 return convertToResponse(updatedAttendance);
         }
+        /** Changes only the status of an existing record, with a reason, and adjusts the trust score. */
+        @Transactional
+        public AttendanceResponse correctAttendance(Long id, AttendanceCorrectionRequest request) {
+                Attendance attendance = attendanceRepository.findById(id)
+                                .orElseThrow(() -> new ResourceNotFoundException("Attendance not found"));
+                requireAssignment(attendance.getFaculty(), attendance.getSubject());
+                String reason = request.getReason() == null ? "" : request.getReason().trim();
+                if (request.getStatus() == null || reason.isEmpty() || reason.length() > 150) {
+                        throw new ResponseStatusException(HttpStatus.BAD_REQUEST,
+                                        "A status and a reason of up to 150 characters are required");
+                }
+                AttendanceStatus previous = attendance.getStatus();
+                if (previous == request.getStatus()) {
+                        throw new ResponseStatusException(HttpStatus.CONFLICT,
+                                        "The record already has that status");
+                }
+                Student student = attendance.getStudent();
+                boolean wasQr = "Marked through QR".equals(attendance.getRemarks());
+                student.setTrustScore(trustScoreService.correct(
+                                student.getTrustScore(), previous, request.getStatus(), wasQr));
+                studentRepository.save(student);
+                attendance.setStatus(request.getStatus());
+                attendance.setRemarks("Corrected from " + previous + ": " + reason);
+                return convertToResponse(attendanceRepository.save(attendance));
+        }
+
 
         public void deleteAttendance(Long id) {
 
