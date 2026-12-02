@@ -15,4 +15,16 @@ api.interceptors.request.use((config) => {
     return config;
 });
 
+// An expired or invalid login sends the user back to the sign-in page.
+api.interceptors.response.use(
+    (response) => response,
+    (error) => {
+        if (error.response?.status === 401) {
+            localStorage.clear();
+            window.location.assign("/");
+        }
+        return Promise.reject(error);
+    }
+);
+
 export default api;

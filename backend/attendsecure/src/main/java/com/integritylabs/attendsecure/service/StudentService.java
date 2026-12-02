@@ -67,9 +67,9 @@ public class StudentService {
         student.setRollNumber(request.getRollNumber());
         student.setFullName(request.getFullName());
         student.setEmail(request.getEmail());
-        student.setPassword(
-                passwordEncoder.encode(
-                        request.getPassword()));
+        if (request.getPassword() != null && !request.getPassword().isBlank()) {
+            student.setPassword(passwordEncoder.encode(request.getPassword()));
+        }
         student.setPhoneNumber(request.getPhoneNumber());
         student.setDepartment(request.getDepartment());
         student.setYear(request.getYear());

@@ -1,80 +1,49 @@
-import FacultyManagement from "./pages/admin/FacultyManagement";
-import { BrowserRouter, Routes, Route } from "react-router-dom";
+import { BrowserRouter, Navigate, Route, Routes } from "react-router-dom";
 
 import Login from "./pages/Login";
-import AdminDashboard from "./pages/AdminDashboard";
-import FacultyDashboard from "./pages/FacultyDashboard";
-import StudentDashboard from "./pages/StudentDashboard";
 import ProtectedRoute from "./components/ProtectedRoute";
 import StudentManagement from "./pages/admin/StudentManagement";
+import FacultyManagement from "./pages/admin/FacultyManagement";
 import SubjectManagement from "./pages/admin/SubjectManagement";
 import FacultySubjectManagement from "./pages/admin/FacultySubjectManagement";
+import { AdminAnalytics, AdminAttendance, AdminHome } from "./pages/admin/Reports";
+import { FacultyAttendance, FacultyHome, FacultyStudents, FacultySubjects } from "./pages/faculty/FacultyPages";
+import { StudentAttendance, StudentHome, StudentProfile } from "./pages/student/StudentPages";
+
+const routes = [
+  ["/admin", "ADMIN", AdminHome],
+  ["/admin/students", "ADMIN", StudentManagement],
+  ["/admin/faculty", "ADMIN", FacultyManagement],
+  ["/admin/subjects", "ADMIN", SubjectManagement],
+  ["/admin/faculty-subjects", "ADMIN", FacultySubjectManagement],
+  ["/admin/attendance", "ADMIN", AdminAttendance],
+  ["/admin/analytics", "ADMIN", AdminAnalytics],
+  ["/faculty", "FACULTY", FacultyHome],
+  ["/faculty/attendance", "FACULTY", FacultyAttendance],
+  ["/faculty/subjects", "FACULTY", FacultySubjects],
+  ["/faculty/students", "FACULTY", FacultyStudents],
+  ["/student", "STUDENT", StudentHome],
+  ["/student/attendance", "STUDENT", StudentAttendance],
+  ["/student/profile", "STUDENT", StudentProfile],
+];
 
 function App() {
   return (
     <BrowserRouter>
       <Routes>
-
         <Route path="/" element={<Login />} />
-
-        <Route
-          path="/admin"
-          element={
-            <ProtectedRoute allowedRole="ADMIN">
-              <AdminDashboard />
-            </ProtectedRoute>
-          }
-        />
-
-        <Route
-          path="/faculty"
-          element={
-            <ProtectedRoute allowedRole="FACULTY">
-              <FacultyDashboard />
-            </ProtectedRoute>
-          }
-        />
-
-        <Route
-          path="/student"
-          element={
-            <ProtectedRoute allowedRole="STUDENT">
-              <StudentDashboard />
-            </ProtectedRoute>
-          }
-        />
-
-        <Route
-          path="/admin/students"
-          element={
-            <ProtectedRoute allowedRole="ADMIN">
-              <StudentManagement />
-            </ProtectedRoute>
-          }
-        />
-
-        <Route
-          path="/admin/faculty"
-          element={
-            <ProtectedRoute allowedRole="ADMIN">
-              <FacultyManagement />
-            </ProtectedRoute>
-          }
-        />
-
-        <Route
-          path="/admin/subjects"
-          element={
-            <ProtectedRoute allowedRole="ADMIN">
-              <SubjectManagement />
-            </ProtectedRoute>
-          }
-        />
-
-        <Route
-          path="/admin/faculty-subjects"
-          element={<FacultySubjectManagement />}
-        />
+        {routes.map(([path, role, Screen]) => (
+          <Route
+            key={path}
+            path={path}
+            element={
+              <ProtectedRoute allowedRole={role}>
+                <Screen />
+              </ProtectedRoute>
+            }
+          />
+        ))}
+        <Route path="*" element={<Navigate to="/" replace />} />
       </Routes>
     </BrowserRouter>
   );

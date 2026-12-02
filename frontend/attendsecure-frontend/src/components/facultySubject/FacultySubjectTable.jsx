@@ -39,7 +39,7 @@ export default function FacultySubjectTable({
                         </TableCell>
 
                         <TableCell>
-                            Department
+                            Subject code
                         </TableCell>
 
                         <TableCell>
@@ -56,29 +56,29 @@ export default function FacultySubjectTable({
 
 
                     {
-                        assignments.map((item) => (
+                        assignments.filter((a) => a.active).map((item) => (
 
 
-                            <TableRow key={item.id}>
+                            <TableRow key={item.assignmentId}>
 
 
                                 <TableCell>
 
-                                    {item.faculty.fullName}
+                                    {item.facultyName}
 
                                 </TableCell>
 
 
                                 <TableCell>
 
-                                    {item.subject.subjectName}
+                                    {item.subjectName}
 
                                 </TableCell>
 
 
                                 <TableCell>
 
-                                    {item.subject.department}
+                                    {item.subjectCode}
 
                                 </TableCell>
 
@@ -90,7 +90,7 @@ export default function FacultySubjectTable({
 
                                         color="error"
 
-                                        onClick={() => onDelete(item.id)}
+                                        onClick={() => onDelete(item.assignmentId)}
 
                                     >
 

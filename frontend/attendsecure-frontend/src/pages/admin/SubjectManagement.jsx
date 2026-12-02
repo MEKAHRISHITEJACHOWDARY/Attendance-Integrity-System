@@ -1,3 +1,4 @@
+import DashboardLayout from "../../layouts/DashboardLayout";
 import { useEffect, useState } from "react";
 
 import {
@@ -113,6 +114,7 @@ export default function SubjectManagement() {
 
     return (
 
+        <DashboardLayout role="ADMIN">
         <Box>
 
 
@@ -205,6 +207,9 @@ export default function SubjectManagement() {
 
 
         </Box>
+
+
+        </DashboardLayout>
 
     );
 

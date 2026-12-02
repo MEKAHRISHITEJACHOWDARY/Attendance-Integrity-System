@@ -8,15 +8,19 @@ import {
     Typography,
     TextField,
     Button,
-    Box
+    Box,
+    Alert
 } from "@mui/material";
+import { errorText } from "../utils/errorText";
 
 function Login() {
     const [email, setEmail] = useState("");
     const [password, setPassword] = useState("");
+    const [error, setError] = useState("");
 
     const navigate = useNavigate();
    const handleLogin = async () => {
+    setError("");
 
     try {
 
@@ -31,8 +35,6 @@ function Login() {
        localStorage.setItem("token", response.data.token);
 localStorage.setItem("role", response.data.role);
 
-console.log(response.data);
-
 if (response.data.role === "ADMIN") {
     navigate("/admin");
 }
@@ -45,17 +47,7 @@ else if (response.data.role === "STUDENT") {
 
     } catch (error) {
 
-        console.error("Login Failed");
-
-        if (error.response) {
-
-            console.log(error.response.data);
-
-        } else {
-
-            console.log(error.message);
-
-        }
+        setError(errorText(error));
 
     }
 
@@ -96,6 +88,8 @@ else if (response.data.role === "STUDENT") {
                     >
                         Welcome Back
                     </Typography>
+
+                    {error && <Alert severity="error">{error}</Alert>}
 
                     <TextField
                         label="Email Address"

@@ -1,3 +1,4 @@
+import DashboardLayout from "../../layouts/DashboardLayout";
 import { useEffect, useState } from "react";
 
 import {
@@ -57,6 +58,7 @@ export default function StudentManagement() {
 
     return (
 
+        <DashboardLayout role="ADMIN">
         <Box>
 
             <Box
@@ -109,6 +111,7 @@ export default function StudentManagement() {
                 onSuccess={loadStudents}
             />
         </Box>
+        </DashboardLayout>
 
     );
 }

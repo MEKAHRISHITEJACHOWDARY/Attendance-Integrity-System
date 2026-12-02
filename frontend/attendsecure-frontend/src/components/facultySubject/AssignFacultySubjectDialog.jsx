@@ -125,6 +125,10 @@ value={s.subjectId}
 
 
 
+<Button onClick={close}>
+CANCEL
+</Button>
+
 <Button
 onClick={save}
 >

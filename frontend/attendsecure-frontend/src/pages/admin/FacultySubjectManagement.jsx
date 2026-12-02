@@ -5,6 +5,7 @@ import {
     Button,
     Typography
 } from "@mui/material";
+import DashboardLayout from "../../layouts/DashboardLayout";
 
 
 import AddIcon from "@mui/icons-material/Add";
@@ -80,6 +81,7 @@ export default function FacultySubjectManagement() {
 
     return (
 
+        <DashboardLayout role="ADMIN">
         <Box>
 
 
@@ -146,7 +148,7 @@ export default function FacultySubjectManagement() {
             />
 
         </Box>
-
+        </DashboardLayout>
 
     );
 
