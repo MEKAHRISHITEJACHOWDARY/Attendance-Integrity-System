@@ -1,5 +1,6 @@
 package com.integritylabs.attendsecure.service;
 
+import com.integritylabs.attendsecure.repository.EnrollmentRepository;
 import com.integritylabs.attendsecure.dto.AttendanceCorrectionRequest;
 import org.springframework.transaction.annotation.Transactional;
 import com.integritylabs.attendsecure.repository.FacultySubjectRepository;
@@ -40,13 +41,16 @@ public class AttendanceService {
         private final FacultyRepository facultyRepository;
         private final TrustScoreService trustScoreService;
         private final FacultySubjectRepository facultySubjectRepository;
+        private final EnrollmentRepository enrollmentRepository;
 
         public AttendanceService(
                         AttendanceRepository attendanceRepository,
                         StudentRepository studentRepository,
                         SubjectRepository subjectRepository,
                         FacultyRepository facultyRepository, TrustScoreService trustScoreService,
-                        FacultySubjectRepository facultySubjectRepository) {
+                        FacultySubjectRepository facultySubjectRepository,
+                        EnrollmentRepository enrollmentRepository) {
+                this.enrollmentRepository = enrollmentRepository;
                 this.facultySubjectRepository = facultySubjectRepository;
 
                 this.attendanceRepository = attendanceRepository;
@@ -68,6 +72,7 @@ public class AttendanceService {
                 Faculty faculty = facultyRepository.findById(request.getFacultyId())
                                 .orElseThrow(() -> new ResourceNotFoundException("Faculty not found"));
                 requireAssignment(faculty, subject);
+                requireEnrolment(student, subject);
                 if (attendanceRepository.existsByStudentStudentIdAndSubjectSubjectIdAndAttendanceDate(
                                 student.getStudentId(), subject.getSubjectId(), request.getAttendanceDate())) {
                         throw new ResponseStatusException(HttpStatus.CONFLICT,
@@ -140,6 +145,7 @@ public class AttendanceService {
                 Faculty faculty = facultyRepository.findById(request.getFacultyId())
                                 .orElseThrow(() -> new ResourceNotFoundException("Faculty not found"));
                 requireAssignment(faculty, subject);
+                requireEnrolment(student, subject);
 
                 attendance.setStudent(student);
                 attendance.setSubject(subject);
@@ -203,6 +209,14 @@ public class AttendanceService {
 
     return attendance.map(this::convertToResponse);
 }
+        private void requireEnrolment(Student student, Subject subject) {
+                if (!enrollmentRepository.existsByStudentStudentIdAndSubjectSubjectId(
+                                student.getStudentId(), subject.getSubjectId())) {
+                        throw new ResponseStatusException(HttpStatus.FORBIDDEN,
+                                        "Student is not enrolled in this subject");
+                }
+        }
+
         private void requireAssignment(Faculty faculty, Subject subject) {
                 if (!facultySubjectRepository.existsByFacultyFacultyIdAndSubjectSubjectIdAndActiveTrue(
                                 faculty.getFacultyId(), subject.getSubjectId())) {

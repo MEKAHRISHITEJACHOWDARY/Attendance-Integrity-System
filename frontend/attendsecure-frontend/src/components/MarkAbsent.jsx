@@ -8,7 +8,7 @@ import { errorText } from "../utils/errorText";
 const today = () => new Date().toLocaleDateString("en-CA");
 
 export default function MarkAbsent({ facultyId, subjectId, records, onSaved }) {
-    const students = useApi("/api/v1/students");
+    const students = useApi(`/api/v1/subjects/${subjectId}/students`);
     const [picked, setPicked] = useState([]);
     const [message, setMessage] = useState(null);
     const [saving, setSaving] = useState(false);
@@ -43,7 +43,7 @@ export default function MarkAbsent({ facultyId, subjectId, records, onSaved }) {
             <Typography variant="h6" gutterBottom>Not marked today</Typography>
             {students.error && <Alert severity="error">{students.error}</Alert>}
             {message && <Alert severity={message.severity} sx={{ mb: 2 }}>{message.text}</Alert>}
-            <DataTable rows={unmarked} empty="Everyone is marked for today." columns={[
+            <DataTable rows={unmarked} empty={students.data?.length ? "Everyone is marked for today." : "No students enrolled. Ask the admin."} columns={[
                 ["Absent", (s) => (
                     <Checkbox checked={picked.includes(s.studentId)} onChange={() => toggle(s.studentId)}
                         slotProps={{ input: { "aria-label": `Absent: ${s.fullName}` } }} />

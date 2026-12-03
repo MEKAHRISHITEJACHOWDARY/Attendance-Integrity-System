@@ -7,6 +7,7 @@ import FacultyManagement from "./pages/admin/FacultyManagement";
 import SubjectManagement from "./pages/admin/SubjectManagement";
 import FacultySubjectManagement from "./pages/admin/FacultySubjectManagement";
 import { AdminAnalytics, AdminAttendance, AdminHome } from "./pages/admin/Reports";
+import Enrolments from "./pages/admin/Enrolments";
 import { FacultyAttendance, FacultyHome, FacultyStudents, FacultySubjects } from "./pages/faculty/FacultyPages";
 import { StudentAttendance, StudentHome, StudentProfile } from "./pages/student/StudentPages";
 
@@ -16,6 +17,7 @@ const routes = [
   ["/admin/faculty", "ADMIN", FacultyManagement],
   ["/admin/subjects", "ADMIN", SubjectManagement],
   ["/admin/faculty-subjects", "ADMIN", FacultySubjectManagement],
+  ["/admin/enrolments", "ADMIN", Enrolments],
   ["/admin/attendance", "ADMIN", AdminAttendance],
   ["/admin/analytics", "ADMIN", AdminAnalytics],
   ["/faculty", "FACULTY", FacultyHome],

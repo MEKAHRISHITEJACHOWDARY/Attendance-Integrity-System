@@ -14,7 +14,8 @@ Spring Boot backend, React frontend, PostgreSQL database.
 - Frontend: in `frontend/attendsecure-frontend`, run `npm run dev` (http://localhost:5173).
 
 ## Use
-1. Admin: add faculty, students and subjects, then assign subjects to faculty.
+1. Admin: add faculty, students and subjects, then assign subjects to faculty
+   and enrol students in each subject (Subject Enrolment). Only enrolled students can be marked.
 2. Faculty: Attendance > choose a subject > Show QR code. Afterwards mark the rest absent.
    Use Correct on a record you marked to fix a mistake; a reason is required.
 3. Student: Attendance > scan the code or type it. Codes expire after 30 seconds.
@@ -24,5 +25,4 @@ There is no screen for creating the first admin account.
 ## Known limits
 - A student can send the QR code to someone absent, who can use it before it expires.
 - One attendance record per student, subject and day.
-- There is no student-to-subject enrolment.
 - The server address is fixed to localhost; phone camera use also needs HTTPS.

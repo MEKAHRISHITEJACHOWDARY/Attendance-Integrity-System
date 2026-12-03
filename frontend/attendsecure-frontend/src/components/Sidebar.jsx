@@ -61,6 +61,11 @@ export default function Sidebar({ role }) {
       path: "/admin/faculty-subjects",
     },
     {
+      text: "Subject Enrolment",
+      icon: <School />,
+      path: "/admin/enrolments",
+    },
+    {
       text: "Attendance",
       icon: <FactCheck />,
       path: "/admin/attendance",
