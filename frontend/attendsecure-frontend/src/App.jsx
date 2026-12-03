@@ -8,7 +8,8 @@ import SubjectManagement from "./pages/admin/SubjectManagement";
 import FacultySubjectManagement from "./pages/admin/FacultySubjectManagement";
 import { AdminAnalytics, AdminAttendance } from "./pages/admin/Reports";
 import Enrolments from "./pages/admin/Enrolments";
-import { FacultyAttendance, FacultyStudents, FacultySubjects } from "./pages/faculty/FacultyPages";
+import { FacultyStudents, FacultySubjects } from "./pages/faculty/FacultyPages";
+import TakeAttendance from "./pages/faculty/TakeAttendance";
 import { StudentAttendance, StudentProfile } from "./pages/student/StudentPages";
 import { AdminHome, FacultyHome, StudentHome } from "./pages/Dashboards";
 
@@ -22,7 +23,7 @@ const routes = [
   ["/admin/attendance", "ADMIN", AdminAttendance],
   ["/admin/analytics", "ADMIN", AdminAnalytics],
   ["/faculty", "FACULTY", FacultyHome],
-  ["/faculty/attendance", "FACULTY", FacultyAttendance],
+  ["/faculty/attendance", "FACULTY", TakeAttendance],
   ["/faculty/subjects", "FACULTY", FacultySubjects],
   ["/faculty/students", "FACULTY", FacultyStudents],
   ["/student", "STUDENT", StudentHome],

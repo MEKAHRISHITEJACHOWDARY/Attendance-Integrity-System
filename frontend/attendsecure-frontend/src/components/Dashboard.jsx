@@ -65,6 +65,13 @@ export function StatusChip({ status }) {
         color={status === "PRESENT" ? "success" : "error"} variant="outlined" />;
 }
 
+export function TrustChip({ score }) {
+    if (score == null) return null;
+    const [label, color] = score >= 80 ? ["Good", "success"] : score >= 50 ? ["Average", "warning"] : ["Low", "error"];
+    return <Chip label={`${Number(score).toFixed(1)} ${label}`} size="small" color={color} variant="outlined"
+        title="Trust score" />;
+}
+
 export function AttendanceBar({ present, total }) {
     if (!total) return <Typography variant="body2" color="text.secondary">No records yet</Typography>;
     const value = (present * 100) / total;

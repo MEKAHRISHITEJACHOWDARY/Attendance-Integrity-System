@@ -1,4 +1,4 @@
-import { Alert, Box, Button, CircularProgress, Typography } from "@mui/material";
+import { Alert, Box, Button, Typography } from "@mui/material";
 import {
     CheckCircle, EventAvailable, FactCheck, Groups, MenuBook, PeopleAlt, QrCode2, School, Today, VerifiedUser,
 } from "@mui/icons-material";
@@ -27,7 +27,6 @@ export function FacultyHome() {
                 { label: "Marked today", value: stats.data?.todayClasses, icon: <Today />, color: "warning" },
                 { label: "Students marked", value: stats.data?.totalStudentsMarked, icon: <PeopleAlt />, color: "info" },
             ]} />
-            <TwoColumns>
                 <Panel title="Your subjects">
                     <DataTable rows={subjects.data} empty="No subjects assigned. Ask the admin." columns={[
                         ["Code", (s) => <CodeChip code={s.subjectCode} />],
@@ -41,9 +40,6 @@ export function FacultyHome() {
                         )],
                     ]} />
                 </Panel>
-                <RecentActivity records={records.data}
-                    text={(r) => `${r.studentName} marked ${statusWord(r.status)}, ${r.subjectName}`} />
-            </TwoColumns>
         </DashboardPage>
     );
 }
@@ -86,17 +82,33 @@ export function AdminHome() {
     );
 }
 
-function Ring({ value }) {
-    const color = value < 75 ? "error" : "success";
+// Present and absent as two slices of a donut; the counts are also written below it.
+function Donut({ present, absent, percentage }) {
+    const total = present + absent;
+    const share = total ? (present * 100) / total : 0;
+    const circle = { cx: 21, cy: 21, r: 15.9155, fill: "none", strokeWidth: 6 }; // circumference 100
     return (
-        <Box sx={{ position: "relative", display: "inline-flex", color: "divider" }}>
-            <CircularProgress variant="determinate" value={100} size={150} thickness={4} color="inherit" aria-hidden />
-            <CircularProgress variant="determinate" value={value} size={150} thickness={4} color={color}
-                aria-label="Overall attendance" sx={{ position: "absolute", left: 0 }} />
-            <Box sx={{ position: "absolute", inset: 0, display: "grid", placeItems: "center" }}>
-                <Typography variant="h4" sx={{ color: "text.primary" }}>{Math.round(value)}%</Typography>
+        <>
+            <Box sx={{ position: "relative", width: 180, mx: "auto" }}>
+                <Box component="svg" viewBox="0 0 42 42" role="img"
+                    aria-label={`${present} present, ${absent} absent`} sx={{ display: "block", transform: "rotate(-90deg)" }}>
+                    <Box component="circle" {...circle} sx={(theme) => ({ stroke: theme.palette.error.main })} />
+                    <Box component="circle" {...circle} strokeDasharray={`${share} ${100 - share}`}
+                        sx={(theme) => ({ stroke: theme.palette.success.main })} />
+                </Box>
+                <Box sx={{ position: "absolute", inset: 0, display: "grid", placeItems: "center" }}>
+                    <Typography variant="h4">{Math.round(percentage)}%</Typography>
+                </Box>
             </Box>
-        </Box>
+            <Box sx={{ display: "flex", justifyContent: "center", gap: 3, mt: 2 }}>
+                {[["Present", present, "success.main"], ["Absent", absent, "error.main"]].map(([label, count, color]) => (
+                    <Box key={label} sx={{ display: "flex", alignItems: "center", gap: 1 }}>
+                        <Box sx={{ width: 12, height: 12, borderRadius: "3px", bgcolor: color }} />
+                        <Typography variant="body2">{label}: {count}</Typography>
+                    </Box>
+                ))}
+            </Box>
+        </>
     );
 }
 
@@ -130,7 +142,7 @@ export function StudentHome() {
                 <Panel title="Overall attendance">
                     <Box sx={{ p: 3, textAlign: "center" }}>
                         {d?.totalClasses > 0
-                            ? <Ring value={d.attendancePercentage} />
+                            ? <Donut present={d.presentClasses} absent={d.absentClasses} percentage={d.attendancePercentage} />
                             : <Typography color="text.secondary">No classes recorded yet.</Typography>}
                     </Box>
                 </Panel>
