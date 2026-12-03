@@ -1,5 +1,6 @@
 package com.integritylabs.attendsecure.service;
 
+import java.util.function.DoubleUnaryOperator;
 import com.integritylabs.attendsecure.repository.FacultySubjectRepository;
 import org.springframework.http.HttpStatus;
 import org.springframework.web.server.ResponseStatusException;
@@ -160,11 +161,27 @@ catch (WriterException | IOException e) {
                 return response;
         }
 
+        /** Lowers the student's trust score for a failed scan and returns the error to throw. */
+        private QrValidationException penalized(Long studentId, DoubleUnaryOperator penalty,
+                        QrValidationStatus status, String message) {
+                Student student = studentRepository.findById(studentId)
+                                .orElseThrow(() -> new ResourceNotFoundException("Student not found"));
+                double before = student.getTrustScore();
+                double after = penalty.applyAsDouble(before);
+                student.setTrustScore(after);
+                studentRepository.save(student);
+                String note = before > after
+                                ? String.format(" (trust score reduced by %.1f)", before - after)
+                                : "";
+                return new QrValidationException(status, message + note);
+        }
+
         public AttendanceResponse validateQr(QrValidateRequest request) {
 
                 QrSession qrSession = qrSessionRepository
                                 .findByQrCode(request.getQrCode())
-                                .orElseThrow(() -> new QrValidationException(
+                                .orElseThrow(() -> penalized(request.getStudentId(),
+                                                trustScoreService::penalizeInvalidQr,
                                                 QrValidationStatus.INVALID_QR,
                                                 "Invalid QR Code"));
 
@@ -179,7 +196,8 @@ catch (WriterException | IOException e) {
                 if (qrSession.getExpiresAt()
                                 .isBefore(LocalDateTime.now())) {
 
-                        throw new QrValidationException(
+                        throw penalized(request.getStudentId(),
+                                        trustScoreService::penalizeExpiredQr,
                                         QrValidationStatus.EXPIRED_QR,
                                         "QR code has expired");
 
@@ -195,7 +213,8 @@ catch (WriterException | IOException e) {
 
                 if (alreadyMarked) {
 
-                        throw new QrValidationException(
+                        throw penalized(request.getStudentId(),
+                                        trustScoreService::penalizeDuplicateQr,
                                         QrValidationStatus.DUPLICATE_ATTENDANCE,
                                         "Attendance already marked for today");
 

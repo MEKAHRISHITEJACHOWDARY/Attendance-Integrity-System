@@ -13,8 +13,8 @@ public class TrustScoreService {
 
     private static final double ABSENT_PENALTY = 2.0;
     private static final double EXPIRED_QR_PENALTY = 5.0;
-    private static final double INVALID_QR_PENALTY = 8.0;
-    private static final double DUPLICATE_QR_PENALTY = 10.0;
+    private static final double INVALID_QR_PENALTY = 2.0;
+    private static final double DUPLICATE_QR_PENALTY = 2.0;
     private static final double FAKE_QR_PENALTY = 15.0;
 
     private double normalizeScore(double score) {

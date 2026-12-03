@@ -25,4 +25,5 @@ There is no screen for creating the first admin account.
 ## Known limits
 - A student can send the QR code to someone absent, who can use it before it expires.
 - One attendance record per student, subject and day.
+- Failed scans lower the trust score: expired code 5, invalid code 2, repeat scan 2.
 - The server address is fixed to localhost; phone camera use also needs HTTPS.

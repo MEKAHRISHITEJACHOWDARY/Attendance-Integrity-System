@@ -22,7 +22,8 @@ export default function QrScanner({ onCode }) {
             context.drawImage(v, 0, 0);
             const image = context.getImageData(0, 0, canvas.width, canvas.height);
             const found = jsQR(image.data, image.width, image.height);
-            if (found?.data) {
+            // Ignore unrelated QR codes: submitting them would cost the student trust points.
+            if (found?.data.startsWith("ATTEND-")) {
                 clearInterval(timer);
                 onCode(found.data);
             }
