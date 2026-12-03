@@ -1,10 +1,12 @@
+import { useState } from "react";
 import { Box, Drawer, List, ListItemButton, ListItemIcon, ListItemText, Toolbar, Typography } from "@mui/material";
 import {
-    AssignmentInd, BarChart, Dashboard, FactCheck, Groups, HowToReg, Logout,
+    AssignmentInd, BarChart, Key, Dashboard, FactCheck, Groups, HowToReg, Logout,
     MenuBook, Person, School, VerifiedUser,
 } from "@mui/icons-material";
 import { useLocation, useNavigate } from "react-router-dom";
 import { drawerWidth } from "../utils/layout";
+import ChangePassword from "./ChangePassword";
 
 const menus = {
     ADMIN: [
@@ -42,6 +44,7 @@ const itemStyle = {
 export default function Sidebar({ role, open, onClose }) {
     const navigate = useNavigate();
     const { pathname } = useLocation();
+    const [changing, setChanging] = useState(false);
 
     const go = (path) => { onClose(); navigate(path); };
     const logout = () => { localStorage.clear(); navigate("/"); };
@@ -61,6 +64,10 @@ export default function Sidebar({ role, open, onClose }) {
                 ))}
             </List>
             <List sx={{ px: 1.5 }}>
+                <ListItemButton onClick={() => { onClose(); setChanging(true); }} sx={itemStyle}>
+                    <ListItemIcon><Key /></ListItemIcon>
+                    <ListItemText primary="Change password" />
+                </ListItemButton>
                 <ListItemButton onClick={logout} sx={itemStyle}>
                     <ListItemIcon><Logout /></ListItemIcon>
                     <ListItemText primary="Logout" />
@@ -81,6 +88,7 @@ export default function Sidebar({ role, open, onClose }) {
                 sx={{ display: { xs: "none", md: "block" }, "& .MuiDrawer-paper": paper }}>
                 {content}
             </Drawer>
+            <ChangePassword open={changing} onClose={() => setChanging(false)} />
         </Box>
     );
 }

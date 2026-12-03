@@ -22,6 +22,8 @@ Spring Boot backend, React frontend, PostgreSQL database.
 
 There is no screen for creating the first admin account.
 
+Everyone can change their own password from **Change password** in the menu.
+
 ## Known limits
 - A student can send the QR code to someone absent, who can use it before it expires.
 - One attendance record per student, subject and day.
