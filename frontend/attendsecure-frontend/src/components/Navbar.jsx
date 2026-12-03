@@ -1,46 +1,39 @@
-import React from "react";
-import {
-  AppBar,
-  Toolbar,
-  Typography,
-  Box,
-  Avatar,
-  Chip,
-} from "@mui/material";
+import { useEffect, useState } from "react";
+import { AppBar, Avatar, Box, IconButton, Toolbar, Typography } from "@mui/material";
+import { Menu } from "@mui/icons-material";
+import api from "../services/axiosConfig";
+import { drawerWidth } from "../utils/layout";
 
-export default function Navbar({ role }) {
-  return (
-    <AppBar
-      position="fixed"
-      elevation={1}
-      sx={{
-        width: "calc(100% - 250px)",
-        ml: "250px",
-        backgroundColor: "#ffffff",
-        color: "#000",
-      }}
-    >
-      <Toolbar>
-        <Typography
-          variant="h6"
-          sx={{
-            flexGrow: 1,
-            fontWeight: "bold",
-          }}
-        >
-          Attendance Integrity System
-        </Typography>
+const roleNames = { ADMIN: "Administrator", FACULTY: "Faculty", STUDENT: "Student" };
 
-        <Chip
-          label={role}
-          color="primary"
-          sx={{ mr: 2 }}
-        />
+export default function Navbar({ role, onMenu }) {
+    const [me, setMe] = useState(null);
 
-        <Avatar>
-          {role.charAt(0)}
-        </Avatar>
-      </Toolbar>
-    </AppBar>
-  );
+    useEffect(() => {
+        // The bar still works with just the role if this fails.
+        api.get("/api/v1/me").then((res) => setMe(res.data)).catch(() => {});
+    }, []);
+
+    const name = me?.name || me?.email || roleNames[role];
+
+    return (
+        <AppBar position="fixed" elevation={0} color="inherit"
+            sx={{
+                width: { md: `calc(100% - ${drawerWidth}px)` },
+                borderBottom: "1px solid",
+                borderColor: "divider",
+            }}>
+            <Toolbar sx={{ gap: 1.5 }}>
+                <IconButton aria-label="Open menu" onClick={onMenu} sx={{ display: { md: "none" } }}>
+                    <Menu />
+                </IconButton>
+                <Box sx={{ flexGrow: 1 }} />
+                <Box sx={{ textAlign: "right", minWidth: 0 }}>
+                    <Typography variant="body2" noWrap sx={{ fontWeight: 600 }}>{name}</Typography>
+                    <Typography variant="caption" color="text.secondary">{roleNames[role]}</Typography>
+                </Box>
+                <Avatar sx={{ bgcolor: "primary.main" }}>{name.charAt(0).toUpperCase()}</Avatar>
+            </Toolbar>
+        </AppBar>
+    );
 }

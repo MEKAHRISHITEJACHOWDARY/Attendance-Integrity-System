@@ -2,23 +2,6 @@ import { useState } from "react";
 import { Box, Button, Typography } from "@mui/material";
 import { DataTable, Page, Stats, percent, useApi } from "../../components/Page";
 
-export function AdminHome() {
-    const { data, error } = useApi("/api/v1/admin/dashboard");
-    return (
-        <Page role="ADMIN" title="Admin Dashboard" error={error}>
-            <Stats items={[
-                ["Students", data?.totalStudents],
-                ["Faculty", data?.totalFaculty],
-                ["Subjects", data?.totalSubjects],
-                ["Attendance records", data?.totalAttendanceRecords],
-                ["Marked today", data?.todayAttendance],
-                ["Average trust score", data?.averageTrustScore?.toFixed(1)],
-                ["Verifications", data?.attendanceVerificationRecords],
-            ]} />
-        </Page>
-    );
-}
-
 export function AdminAttendance() {
     const [page, setPage] = useState(0);
     const { data, error } = useApi(`/api/v1/attendance/page?page=${page}&size=15`);

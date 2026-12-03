@@ -1,27 +1,9 @@
 import { useCallback, useState } from "react";
 import { Alert, Box, Button, Paper, TextField, Typography } from "@mui/material";
-import { DataTable, Page, Stats, percent, useApi } from "../../components/Page";
+import { DataTable, Page, useApi } from "../../components/Page";
 import QrScanner from "../../components/QrScanner";
 import qrService from "../../services/qrService";
 import { errorText } from "../../utils/errorText";
-
-export function StudentHome() {
-    const me = useApi("/api/v1/me");
-    const dash = useApi(me.data ? `/api/v1/student/${me.data.id}/dashboard` : null);
-    const d = dash.data;
-    return (
-        <Page role="STUDENT" title={me.data ? `Welcome, ${me.data.name}` : "Student Dashboard"}
-            error={me.error || dash.error}>
-            <Stats items={[
-                ["Attendance", d && percent(d.attendancePercentage)],
-                ["Classes", d?.totalClasses],
-                ["Present", d?.presentClasses],
-                ["Absent", d?.absentClasses],
-                ["Trust score", d?.trustScore?.toFixed(1)],
-            ]} />
-        </Page>
-    );
-}
 
 export function StudentAttendance() {
     const me = useApi("/api/v1/me");

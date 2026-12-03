@@ -1,177 +1,86 @@
-import React from "react";
+import { Box, Drawer, List, ListItemButton, ListItemIcon, ListItemText, Toolbar, Typography } from "@mui/material";
 import {
-  Drawer,
-  Toolbar,
-  List,
-  ListItemButton,
-  ListItemIcon,
-  ListItemText,
-  Divider,
-  Typography,
-  Box,
-} from "@mui/material";
-
-import {
-  Dashboard,
-  School,
-  Person,
-  MenuBook,
-  FactCheck,
-  BarChart,
-  Logout,
+    AssignmentInd, BarChart, Dashboard, FactCheck, Groups, HowToReg, Logout,
+    MenuBook, Person, School, VerifiedUser,
 } from "@mui/icons-material";
+import { useLocation, useNavigate } from "react-router-dom";
+import { drawerWidth } from "../utils/layout";
 
-import { useNavigate, useLocation } from "react-router-dom";
+const menus = {
+    ADMIN: [
+        ["Dashboard", "/admin", Dashboard],
+        ["Students", "/admin/students", School],
+        ["Faculty", "/admin/faculty", Groups],
+        ["Subjects", "/admin/subjects", MenuBook],
+        ["Faculty Assignment", "/admin/faculty-subjects", AssignmentInd],
+        ["Subject Enrolment", "/admin/enrolments", HowToReg],
+        ["Attendance", "/admin/attendance", FactCheck],
+        ["Analytics", "/admin/analytics", BarChart],
+    ],
+    FACULTY: [
+        ["Dashboard", "/faculty", Dashboard],
+        ["Attendance", "/faculty/attendance", FactCheck],
+        ["Subjects", "/faculty/subjects", MenuBook],
+        ["Students", "/faculty/students", School],
+    ],
+    STUDENT: [
+        ["Dashboard", "/student", Dashboard],
+        ["Attendance", "/student/attendance", FactCheck],
+        ["Profile", "/student/profile", Person],
+    ],
+};
 
-const drawerWidth = 250;
+const itemStyle = {
+    borderRadius: 2,
+    mb: 0.5,
+    color: "sidebar.text",
+    "& .MuiListItemIcon-root": { color: "inherit", minWidth: 40 },
+    "&:hover": { bgcolor: "rgba(255,255,255,0.08)" },
+    "&.Mui-selected, &.Mui-selected:hover": { bgcolor: "primary.main", color: "#fff" },
+};
 
-export default function Sidebar({ role }) {
-  const navigate = useNavigate();
-  const location = useLocation();
+export default function Sidebar({ role, open, onClose }) {
+    const navigate = useNavigate();
+    const { pathname } = useLocation();
 
-  const logout = () => {
-    localStorage.clear();
-    navigate("/");
-  };
+    const go = (path) => { onClose(); navigate(path); };
+    const logout = () => { localStorage.clear(); navigate("/"); };
 
-  const adminMenu = [
-    {
-      text: "Dashboard",
-      icon: <Dashboard />,
-      path: "/admin",
-    },
-    {
-      text: "Students",
-      icon: <School />,
-      path: "/admin/students",
-    },
-    {
-      text: "Faculty",
-      icon: <Person />,
-      path: "/admin/faculty",
-    },
-    {
-      text: "Subjects",
-      icon: <MenuBook />,
-      path: "/admin/subjects",
-    },
-    {
-      text: "Faculty Subject Assignment",
-      icon: <MenuBook />,
-      path: "/admin/faculty-subjects",
-    },
-    {
-      text: "Subject Enrolment",
-      icon: <School />,
-      path: "/admin/enrolments",
-    },
-    {
-      text: "Attendance",
-      icon: <FactCheck />,
-      path: "/admin/attendance",
-    },
-    {
-      text: "Analytics",
-      icon: <BarChart />,
-      path: "/admin/analytics",
-    },
-  ];
+    const content = (
+        <Box sx={{ display: "flex", flexDirection: "column", height: "100%" }}>
+            <Toolbar sx={{ gap: 1.5 }}>
+                <VerifiedUser />
+                <Typography variant="h6">AttendSecure</Typography>
+            </Toolbar>
+            <List sx={{ flexGrow: 1, px: 1.5, overflow: "auto" }}>
+                {menus[role].map(([text, path, Icon]) => (
+                    <ListItemButton key={path} selected={pathname === path} onClick={() => go(path)} sx={itemStyle}>
+                        <ListItemIcon><Icon /></ListItemIcon>
+                        <ListItemText primary={text} />
+                    </ListItemButton>
+                ))}
+            </List>
+            <List sx={{ px: 1.5 }}>
+                <ListItemButton onClick={logout} sx={itemStyle}>
+                    <ListItemIcon><Logout /></ListItemIcon>
+                    <ListItemText primary="Logout" />
+                </ListItemButton>
+            </List>
+        </Box>
+    );
 
-  const facultyMenu = [
-    {
-      text: "Dashboard",
-      icon: <Dashboard />,
-      path: "/faculty",
-    },
-    {
-      text: "Attendance",
-      icon: <FactCheck />,
-      path: "/faculty/attendance",
-    },
-    {
-      text: "Subjects",
-      icon: <MenuBook />,
-      path: "/faculty/subjects",
-    },
-    {
-      text: "Students",
-      icon: <School />,
-      path: "/faculty/students",
-    },
-  ];
+    const paper = { width: drawerWidth, bgcolor: "sidebar.main", color: "#fff", border: 0 };
 
-  const studentMenu = [
-    {
-      text: "Dashboard",
-      icon: <Dashboard />,
-      path: "/student",
-    },
-    {
-      text: "Attendance",
-      icon: <FactCheck />,
-      path: "/student/attendance",
-    },
-    {
-      text: "Profile",
-      icon: <Person />,
-      path: "/student/profile",
-    },
-  ];
-
-  const menu =
-    role === "ADMIN"
-      ? adminMenu
-      : role === "FACULTY"
-      ? facultyMenu
-      : studentMenu;
-
-  return (
-    <Drawer
-      variant="permanent"
-      sx={{
-        width: drawerWidth,
-        flexShrink: 0,
-        "& .MuiDrawer-paper": {
-          width: drawerWidth,
-          boxSizing: "border-box",
-        },
-      }}
-    >
-      <Toolbar>
-        <Typography variant="h6" fontWeight="bold">
-          AttendSecure
-        </Typography>
-      </Toolbar>
-
-      <Divider />
-
-      <Box sx={{ overflow: "auto", flexGrow: 1 }}>
-        <List>
-          {menu.map((item) => (
-            <ListItemButton
-              key={item.text}
-              selected={location.pathname === item.path}
-              onClick={() => navigate(item.path)}
-            >
-              <ListItemIcon>{item.icon}</ListItemIcon>
-
-              <ListItemText primary={item.text} />
-            </ListItemButton>
-          ))}
-        </List>
-      </Box>
-
-      <Divider />
-
-      <List>
-        <ListItemButton onClick={logout}>
-          <ListItemIcon>
-            <Logout color="error" />
-          </ListItemIcon>
-
-          <ListItemText primary="Logout" />
-        </ListItemButton>
-      </List>
-    </Drawer>
-  );
+    return (
+        <Box component="nav" sx={{ width: { md: drawerWidth }, flexShrink: { md: 0 } }}>
+            <Drawer variant="temporary" open={open} onClose={onClose}
+                sx={{ display: { xs: "block", md: "none" }, "& .MuiDrawer-paper": paper }}>
+                {content}
+            </Drawer>
+            <Drawer variant="permanent"
+                sx={{ display: { xs: "none", md: "block" }, "& .MuiDrawer-paper": paper }}>
+                {content}
+            </Drawer>
+        </Box>
+    );
 }

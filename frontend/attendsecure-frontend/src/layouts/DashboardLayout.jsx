@@ -1,40 +1,20 @@
-import React from "react";
+import { useState } from "react";
 import { Box, Toolbar } from "@mui/material";
 
 import Sidebar from "../components/Sidebar";
 import Navbar from "../components/Navbar";
 
-export default function DashboardLayout({
-    role,
-    children
-}) {
+export default function DashboardLayout({ role, children }) {
+    const [menuOpen, setMenuOpen] = useState(false); // only used on small screens
 
     return (
-
-        <Box sx={{ display: "flex" }}>
-
-            <Navbar role={role} />
-
-            <Sidebar role={role} />
-
-            <Box
-                component="main"
-                sx={{
-                    flexGrow: 1,
-                    p: 3,
-                    bgcolor: "#f5f5f5",
-                    minHeight: "100vh"
-                }}
-            >
-
+        <Box sx={{ display: "flex", minHeight: "100vh" }}>
+            <Navbar role={role} onMenu={() => setMenuOpen(true)} />
+            <Sidebar role={role} open={menuOpen} onClose={() => setMenuOpen(false)} />
+            <Box component="main" sx={{ flexGrow: 1, minWidth: 0, p: { xs: 2, md: 4 } }}>
                 <Toolbar />
-
                 {children}
-
             </Box>
-
         </Box>
-
     );
-
 }

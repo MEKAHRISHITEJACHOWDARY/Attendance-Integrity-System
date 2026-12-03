@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useState } from "react";
+import { useLocation } from "react-router-dom";
 import { Alert, Box, Button, MenuItem, Paper, TextField, Typography } from "@mui/material";
-import { DataTable, Page, Stats, useApi } from "../../components/Page";
+import { DataTable, Page, useApi } from "../../components/Page";
 import qrService from "../../services/qrService";
 import MarkAbsent from "../../components/MarkAbsent";
 import CorrectAttendance from "../../components/CorrectAttendance";
@@ -9,24 +10,6 @@ import { errorText } from "../../utils/errorText";
 const QR_SECONDS = 30; // matches the backend expiry
 
 const subjectColumns = [["Code", "subjectCode"], ["Subject", "subjectName"], ["Assigned on", "assignedDate"]];
-
-export function FacultyHome() {
-    const me = useApi("/api/v1/me");
-    const subjects = useApi("/api/v1/me/subjects");
-    const stats = useApi(me.data ? `/api/v1/analytics/faculty/${me.data.id}` : null);
-    return (
-        <Page role="FACULTY" title={me.data ? `Welcome, ${me.data.name}` : "Faculty Dashboard"}
-            error={me.error || subjects.error || stats.error}>
-            <Stats items={[
-                ["Assigned subjects", subjects.data?.length],
-                ["Attendance marked", stats.data?.classesConducted],
-                ["Marked today", stats.data?.todayClasses],
-                ["Students marked", stats.data?.totalStudentsMarked],
-            ]} />
-            <DataTable columns={subjectColumns} rows={subjects.data} empty="No subjects assigned. Ask the admin." />
-        </Page>
-    );
-}
 
 export function FacultySubjects() {
     const subjects = useApi("/api/v1/me/subjects");
@@ -40,7 +23,7 @@ export function FacultySubjects() {
 export function FacultyAttendance() {
     const me = useApi("/api/v1/me");
     const subjects = useApi("/api/v1/me/subjects");
-    const [subjectId, setSubjectId] = useState("");
+    const [subjectId, setSubjectId] = useState(useLocation().state?.subjectId ?? "");
     const [running, setRunning] = useState(false);
     const [qr, setQr] = useState(null);
     const [left, setLeft] = useState(0);

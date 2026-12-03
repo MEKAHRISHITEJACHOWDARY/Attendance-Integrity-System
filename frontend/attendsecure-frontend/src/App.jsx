@@ -6,10 +6,11 @@ import StudentManagement from "./pages/admin/StudentManagement";
 import FacultyManagement from "./pages/admin/FacultyManagement";
 import SubjectManagement from "./pages/admin/SubjectManagement";
 import FacultySubjectManagement from "./pages/admin/FacultySubjectManagement";
-import { AdminAnalytics, AdminAttendance, AdminHome } from "./pages/admin/Reports";
+import { AdminAnalytics, AdminAttendance } from "./pages/admin/Reports";
 import Enrolments from "./pages/admin/Enrolments";
-import { FacultyAttendance, FacultyHome, FacultyStudents, FacultySubjects } from "./pages/faculty/FacultyPages";
-import { StudentAttendance, StudentHome, StudentProfile } from "./pages/student/StudentPages";
+import { FacultyAttendance, FacultyStudents, FacultySubjects } from "./pages/faculty/FacultyPages";
+import { StudentAttendance, StudentProfile } from "./pages/student/StudentPages";
+import { AdminHome, FacultyHome, StudentHome } from "./pages/Dashboards";
 
 const routes = [
   ["/admin", "ADMIN", AdminHome],
